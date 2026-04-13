@@ -1,0 +1,174 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="perimeter_sensors">
+    <xacro:property name="low_lidar_from_end" value="0.084217" />
+    <xacro:property name="low_lidar_height_from_chassis_bottom" value="0.563645" />
+    <xacro:property name="low_lidar_z_on_base_link" value="${-robot_height/2 + low_lidar_height_from_chassis_bottom}" />
+    <xacro:property name="ultrasonic_front_from_end" value="0.3047995" />
+    <xacro:property name="ultrasonic_height_from_chassis_bottom" value="0.4798955" />
+    <xacro:property name="ultrasonic_z_on_base_link" value="${-robot_height/2 + ultrasonic_height_from_chassis_bottom}" />
+
+    <!-- Front low lidar stays separate from the center lidar so Nav2 can use it
+         as an extra close-range obstacle source without changing AMCL/SLAM. -->
+    <joint name="front_low_laser_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="front_low_laser"/>
+      <origin xyz="${robot_length/2 - low_lidar_from_end} 0 ${low_lidar_z_on_base_link}" rpy="0 0 0"/>
+    </joint>
+
+    <link name="front_low_laser">
+      <visual>
+        <geometry>
+          <cylinder radius="0.04" length="0.04"/>
+        </geometry>
+        <material name="black">
+          <color rgba="0.05 0.05 0.05 1"/>
+        </material>
+      </visual>
+      <xacro:inertial_cylinder mass="${lidar_mass}" length="0.04" radius="0.04">
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+      </xacro:inertial_cylinder>
+    </link>
+
+    <!-- Rear low lidar mirrors the front lidar so reverse obstacle coverage has
+         its own dedicated frame without changing the center mapping lidar. -->
+    <joint name="rear_low_laser_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="rear_low_laser"/>
+      <origin xyz="${-robot_length/2 + low_lidar_from_end} 0 ${low_lidar_z_on_base_link}" rpy="0 0 3.14159265359"/>
+    </joint>
+
+    <link name="rear_low_laser">
+      <visual>
+        <geometry>
+          <cylinder radius="0.04" length="0.04"/>
+        </geometry>
+        <material name="black"/>
+      </visual>
+      <xacro:inertial_cylinder mass="${lidar_mass}" length="0.04" radius="0.04">
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+      </xacro:inertial_cylinder>
+    </link>
+
+    <!-- Side-mounted ultrasonic sensors used for left-wall distance awareness.
+         In ROS base_link, +x is forward and +y is left, so yaw +pi/2 points at the wall.
+         Mounting dimensions are measured from the chassis edges: flush with the left side,
+         front/rear sensors offset from the body ends, and height measured from the chassis bottom. -->
+
+    <joint name="ultrasonic_front_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="ultrasonic_front"/>
+      <origin xyz="${robot_length/2 - ultrasonic_front_from_end} ${robot_width/2} ${ultrasonic_z_on_base_link}" rpy="0 0 1.5708"/>
+    </joint>
+
+    <link name="ultrasonic_front">
+      <visual>
+        <geometry>
+          <box size="0.03 0.015 0.015"/>
+        </geometry>
+        <material name="dark_gray">
+          <color rgba="0.2 0.2 0.2 1"/>
+        </material>
+      </visual>
+      <xacro:inertial_box mass="0.05" x="0.03" y="0.015" z="0.015">
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+      </xacro:inertial_box>
+    </link>
+
+    <joint name="ultrasonic_center_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="ultrasonic_center"/>
+      <origin xyz="0.0 ${robot_width/2} ${ultrasonic_z_on_base_link}" rpy="0 0 1.5708"/>
+    </joint>
+
+    <link name="ultrasonic_center">
+      <visual>
+        <geometry>
+          <box size="0.03 0.015 0.015"/>
+        </geometry>
+        <material name="dark_gray"/>
+      </visual>
+      <xacro:inertial_box mass="0.05" x="0.03" y="0.015" z="0.015">
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+      </xacro:inertial_box>
+    </link>
+
+    <joint name="ultrasonic_rear_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="ultrasonic_rear"/>
+      <origin xyz="${-robot_length/2 + ultrasonic_front_from_end} ${robot_width/2} ${ultrasonic_z_on_base_link}" rpy="0 0 1.5708"/>
+    </joint>
+
+    <link name="ultrasonic_rear">
+      <visual>
+        <geometry>
+          <box size="0.03 0.015 0.015"/>
+        </geometry>
+        <material name="dark_gray"/>
+      </visual>
+      <xacro:inertial_box mass="0.05" x="0.03" y="0.015" z="0.015">
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+      </xacro:inertial_box>
+    </link>
+
+    <!-- ── Cameras ───────────────────────────────────────────────────────────
+         Frame names match the frame_id set in each camera node:
+           camera_front_node.py  → 'camera_front'
+           camera_rear_node.py   → 'camera_rear'
+           camera_side_node.py   → 'camera_side'
+         All positions derived from physical measurements.
+         base_link is wheel_radius (0.076 m) above base_footprint (ground plane).
+         Z in base_link frame = height_from_chassis_bottom - wheel_radius.         -->
+
+    <!-- Front camera: Logitech C920x, 78° HFOV, faces forward (+X).
+         Physical measurements (from front-right corner of chassis):
+           58.035 mm inset from front face  → X = robot_length/2 - 0.058035
+           490.970 mm from chassis bottom   → Z = 0.490970 - 0.076 = 0.415 m above base_link
+           202.248 mm from right side face  → Y = -(202.248 - 196.85) = -0.005 m (5.4 mm right of centre) -->
+
+    <joint name="camera_front_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="camera_front"/>
+      <origin xyz="${robot_length/2 - 0.058035} -0.005398 0.41497" rpy="0 0 0"/>
+    </joint>
+    <link name="camera_front">
+      <visual>
+        <geometry><box size="0.03 0.09 0.03"/></geometry>
+        <material name="dark_gray"/>
+      </visual>
+    </link>
+
+    <!-- Rear camera: Logitech C920x, 78° HFOV, faces backward (-X).
+         Same offsets as front camera, mirrored on X axis. -->
+    <joint name="camera_rear_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="camera_rear"/>
+      <origin xyz="${-(robot_length/2 - 0.058035)} -0.005398 0.41497" rpy="0 0 3.14159265359"/>
+    </joint>
+    <link name="camera_rear">
+      <visual>
+        <geometry><box size="0.03 0.09 0.03"/></geometry>
+        <material name="dark_gray"/>
+      </visual>
+    </link>
+
+    <!-- Side camera: 170° fisheye, faces -Y (right side of robot), 20° downward tilt.
+         Physical measurements (from top of robot body):
+           70.926 mm from top surface → Z = (1060.5 - 70.926 - 76) / 1000 = 0.914 m above base_link
+           948.69 mm from front end   → X = -(971.55 - 948.69) / 1000 = -0.023 m (22.86 mm behind centre)
+           flush with right side face → Y = -robot_width/2
+         Yaw = -pi/2 (faces -Y / right). Pitch = -20° (downward tilt). -->
+    <joint name="camera_side_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="camera_side"/>
+      <origin xyz="-0.023 ${-robot_width/2} 0.914" rpy="0 -0.34907 -1.5708"/>
+    </joint>
+    <link name="camera_side">
+      <visual>
+        <geometry><box size="0.03 0.03 0.03"/></geometry>
+        <material name="dark_gray"/>
+      </visual>
+    </link>
+
+  </xacro:macro>
+</robot>

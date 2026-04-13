@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=ARES Kiosk
+Exec=chromium --kiosk --noerrdialogs --disable-session-crashed-bubble --disable-infobars --no-first-run --touch-events=enabled --app=http://localhost:5173
+Hidden=false
+NoDisplay=false
+X-GNOME-Autostart-enabled=true

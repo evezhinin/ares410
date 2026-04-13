@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="ares">
+ 
+  <!-- Previous single-file description replaced by modular includes. -->
+  <xacro:include filename="inertial_macros.xacro" />
+  <xacro:include filename="ares_core.xacro" />
+  <xacro:include filename="center_lidar.xacro" />
+  <xacro:include filename="perimeter_sensors.xacro" />
+  <xacro:include filename="imu.xacro" />
+  <xacro:include filename="wheels.xacro" />
+
+  <!-- Assemble the body and attachments into the top-level robot model. -->
+  <xacro:ares_core />
+  <xacro:center_lidar />
+  <xacro:perimeter_sensors />
+  <xacro:imu_mount />
+  <xacro:ares_wheels />
+</robot>

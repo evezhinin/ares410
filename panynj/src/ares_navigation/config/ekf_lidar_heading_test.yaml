@@ -1,0 +1,23 @@
+ekf_filter_node:
+  ros__parameters:
+    frequency: 30.0
+    sensor_timeout: 0.1
+    two_d_mode: true
+    publish_tf: true
+
+    odom_frame: odom
+    base_link_frame: base_footprint
+    world_frame: odom
+
+    # Translation-only wheel odom test:
+    # keep encoder position/velocity for basic motion, but do not fuse wheel
+    # yaw or IMU data so AMCL has to determine heading from the lidar/map match.
+    odom0: /wheel/odom
+    odom0_config: [true,  true,  false,
+                   false, false, false,
+                   true,  false, false,
+                   false, false, false,
+                   false, false, false]
+
+    odom0_differential: false
+    odom0_queue_size: 10

@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="center_lidar">
+    <!-- Keep the lidar centered above the body so scans align with the chassis. -->
+    <joint name="laser_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="laser"/>
+      <origin xyz="0 0 ${robot_height/2 + 0.05}" rpy="0 0 0"/>
+    </joint>
+
+    <link name="laser">
+      <visual>
+        <geometry>
+          <cylinder radius="0.04" length="0.04"/>
+        </geometry>
+        <material name="black">
+          <color rgba="0 0 0 1"/>
+        </material>
+      </visual>
+      <xacro:inertial_cylinder mass="${lidar_mass}" length="0.04" radius="0.04">
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+      </xacro:inertial_cylinder>
+    </link>
+  </xacro:macro>
+</robot>

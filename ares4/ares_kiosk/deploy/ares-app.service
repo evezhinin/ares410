@@ -1,0 +1,13 @@
+[Unit]
+Description=ARES Kiosk Static File Server
+After=network-online.target
+
+[Service]
+Type=simple
+User=ares
+ExecStart=/usr/local/bin/serve /home/ares/ares-kiosk -l 5173
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

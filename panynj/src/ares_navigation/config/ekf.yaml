@@ -1,0 +1,44 @@
+ekf_filter_node:
+  ros__parameters:
+    frequency: 50.0
+    sensor_timeout: 0.05
+    two_d_mode: true
+    publish_tf: true
+
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_footprint
+    world_frame: odom
+
+    # -------------------------
+    # Wheel Odometry
+    # -------------------------
+    odom0: /wheel/odom
+    # Fuse planar position plus heading from wheel odometry. This is especially
+    # important when running encoder-only odom, since SLAM needs a reasonable
+    # local yaw estimate to keep the map stable between scan matches.
+    odom0_config: [true,  true,  false,   # x, y
+                   false, false, false,    # yaw
+                   true,  false, false,   # vx
+                   false, false, true,    # yaw rate
+                   false, false, false]   # accel
+
+    odom0_differential: false
+    odom0_queue_size: 10
+
+    # -------------------------
+    # IMU
+    # -------------------------
+    # Commented out to isolate localization/nav behavior without IMU fusion.
+    # Leave wheel odometry enabled so Nav2 still has a usable odom source.
+    imu0: /imu/data
+    imu0_config: [false, false, false,
+                  false, false, false,
+                  false, false, false,
+                  false, false, true,
+                  false, false, false]
+    
+    imu0_remove_gravitational_acceleration: false
+    imu0_differential: false
+    imu0_queue_size: 10
+    imu0_relative: false

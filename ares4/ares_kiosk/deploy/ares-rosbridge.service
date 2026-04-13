@@ -1,0 +1,14 @@
+[Unit]
+Description=ARES ROS Bridge WebSocket Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ares
+ExecStart=/bin/bash -c 'source /opt/ros/jazzy/setup.bash && ros2 launch rosbridge_server rosbridge_websocket_launch.xml'
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

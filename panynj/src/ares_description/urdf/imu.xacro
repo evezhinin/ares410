@@ -1,0 +1,17 @@
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="imu_mount">
+    <!-- Keep the IMU colocated with the main body frame for filtering. -->
+    <joint name="imu_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="imu_link"/>
+      <origin xyz="0 0 ${robot_height/2 + 0.05}" rpy="0 0 0"/>
+    </joint>
+
+    <link name="imu_link">
+      <xacro:inertial_box mass="${imu_mass}" x="0.03" y="0.03" z="0.01">
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+      </xacro:inertial_box>
+    </link>
+  </xacro:macro>
+</robot>
+
